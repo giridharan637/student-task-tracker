@@ -1,9 +1,10 @@
 
+import os
 from flask import Flask, render_template, request, redirect, url_for, flash
 from database import get_connection, create_table
 
 app = Flask(__name__)
-app.secret_key = "student-task-tracker-secret"
+app.secret_key = os.environ.get("SECRET_KEY", "local-development-key")
 
 create_table()
 
@@ -170,4 +171,5 @@ def edit_task(task_id):
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000)
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port)
