@@ -1,0 +1,303 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Task Tracker | StudyFlow</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <script src="{{ url_for('static', filename='js/script.js') }}" defer></script>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">S</div>
+            <h2>StudyFlow</h2>
+        </div>
+
+        <p class="menu-label">MENU</p>
+
+        <a href="/" class="nav-link active">
+            <span>▦</span> Dashboard
+        </a>
+
+        <div class="sidebar-bottom">
+            <div class="profile">
+                <div class="avatar">S</div>
+                <div>
+                    <h4>Student</h4>
+                    <p>My Workspace</p>
+                </div>
+            </div>
+        </div>
+
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <h1>My Dashboard</h1>
+                <p>Manage your daily activities and stay productive.</p>
+            </div>
+
+            <div class="date-label" id="currentDate"></div>
+
+        </header>
+
+        <section class="welcome">
+
+            <div>
+                <h2>Welcome Back! 👋</h2>
+                <p>Stay focused and complete your goals today.</p>
+                <p class="progress-text">
+                    Task completion: {{ progress }}%
+                </p>
+            </div>
+
+            <div class="welcome-icon">✦</div>
+
+        </section>
+
+        <section class="stats">
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+                    <span>Total Tasks</span>
+                    <span class="stat-icon blue">▤</span>
+                </div>
+
+                <h2>{{ total }}</h2>
+                <p>All your tasks</p>
+
+            </div>
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+                    <span>Completed</span>
+                    <span class="stat-icon green">✓</span>
+                </div>
+
+                <h2>{{ completed }}</h2>
+                <p>Successfully finished</p>
+
+            </div>
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+                    <span>Pending</span>
+                    <span class="stat-icon orange">◷</span>
+                </div>
+
+                <h2>{{ pending }}</h2>
+                <p>Tasks remaining</p>
+
+            </div>
+
+        </section>
+
+        <section class="content-grid">
+
+            <div class="panel task-panel">
+
+                <div class="panel-heading">
+
+                    <div>
+                        <h2>My Tasks</h2>
+                        <p>Track and manage your activities.</p>
+                    </div>
+
+                    <span class="task-count">{{ total }} Tasks</span>
+
+                </div>
+
+                <form action="/" method="GET" class="search-form">
+
+                    <input
+                        type="text"
+                        name="search"
+                        value="{{ search }}"
+                        placeholder="Search your tasks..."
+                    >
+
+                    <button type="submit">Search</button>
+
+                    {% if search %}
+                        <a href="/" class="clear-btn">Clear</a>
+                    {% endif %}
+
+                </form>
+
+                <div class="task-list">
+
+                    {% for task in tasks %}
+
+                    <div class="task-item">
+
+                        <div class="task-info">
+
+                            <div class="task-title-row">
+
+                                <h3 class="{% if task.completed %}done{% endif %}">
+                                    {{ task.title }}
+                                </h3>
+
+                                <span class="priority {{ task.priority|lower }}">
+                                    {{ task.priority }}
+                                </span>
+
+                            </div>
+
+                            <p>
+                                {{ task.description or "No description" }}
+                            </p>
+
+                            <small>
+                                Due: {{ task.due_date or "Not set" }}
+                            </small>
+
+                        </div>
+
+                        <div class="task-actions">
+
+                            <form
+                                action="{{ url_for('complete_task', task_id=task.id) }}"
+                                method="POST"
+                            >
+
+                                <button class="action-btn complete-btn" type="submit">
+
+                                    {% if task.completed %}
+                                        Undo
+                                    {% else %}
+                                        Complete
+                                    {% endif %}
+
+                                </button>
+
+                            </form>
+
+                            <a
+                                class="action-btn edit-btn"
+                                href="{{ url_for('edit_task', task_id=task.id) }}"
+                            >
+                                Edit
+                            </a>
+
+                            <form
+                                action="{{ url_for('delete_task', task_id=task.id) }}"
+                                method="POST"
+                                onsubmit="return confirm('Delete this task?')"
+                            >
+
+                                <button class="action-btn delete-btn" type="submit">
+                                    Delete
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                    {% else %}
+
+                    <div class="empty-state">
+
+                        <div>📝</div>
+
+                        <h3>No tasks found</h3>
+
+                        <p>Add a new task to get started.</p>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+            <div class="panel add-panel">
+
+                <h2>Add New Task</h2>
+
+                <p>Create a new activity.</p>
+
+                <form action="/add" method="POST" class="task-form">
+
+                    <label>Task Title</label>
+
+                    <input
+                        type="text"
+                        name="title"
+                        placeholder="Enter task title"
+                        required
+                    >
+
+                    <label>Description</label>
+
+                    <textarea
+                        name="description"
+                        placeholder="Enter task description"
+                    ></textarea>
+
+                    <label>Priority</label>
+
+                    <select name="priority">
+
+                        <option value="High">High</option>
+                        <option value="Medium" selected>Medium</option>
+                        <option value="Low">Low</option>
+
+                    </select>
+
+                    <label>Due Date</label>
+
+                    <input type="date" name="due_date">
+
+                    <button class="primary-btn" type="submit">
+                        + Add New Task
+                    </button>
+
+                </form>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+
+                    {% for category, message in messages %}
+
+                        <div class="flash {{ category }}">
+                            {{ message }}
+                        </div>
+
+                    {% endfor %}
+
+                {% endwith %}
+
+            </div>
+
+        </section>
+
+        <footer>
+            <p>© 2026 StudyFlow | Student Task Tracker</p>
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>
